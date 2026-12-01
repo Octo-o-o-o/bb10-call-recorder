@@ -6,6 +6,7 @@ import signal
 import sys
 import time
 
+import hardware_io
 import native_io as nio
 import pcm_mixer
 import pps_calls
@@ -25,6 +26,7 @@ DEFAULT_CONFIG = {
     'schema': 1,
     'enabled': True,
     'trigger_mode': 'auto',        # 'auto' | 'manual'
+    'led_indicator': False,        # soft cyan breathing LED while recording
     'channel_mode': 'stereo',      # 'stereo' | 'mono'
     'storage_location': 'internal',  # 'internal' | 'sdcard'
     'include_number': False,
@@ -51,6 +53,8 @@ def load_config(base=BASE):
             cfg['enabled'] = raw['enabled']
         if raw.get('trigger_mode') in ('auto', 'manual'):
             cfg['trigger_mode'] = raw['trigger_mode']
+        if raw.get('led_indicator') in (True, False):
+            cfg['led_indicator'] = raw['led_indicator']
         if raw.get('channel_mode') in ('stereo', 'mono'):
             cfg['channel_mode'] = raw['channel_mode']
         if raw.get('storage_location') in ('internal', 'sdcard'):
@@ -68,7 +72,7 @@ def save_config(updates, base=BASE):
     nio.ensure_dir(base, mode=0o700)
     cfg = load_config(base)
     if isinstance(updates, dict):
-        for key in ('enabled', 'trigger_mode', 'channel_mode',
+        for key in ('enabled', 'trigger_mode', 'led_indicator', 'channel_mode',
                     'storage_location', 'include_number', 'consent_acknowledged', 'language'):
             if key in updates:
                 cfg[key] = updates[key]
@@ -221,6 +225,7 @@ def read_status(base=BASE, volte_base=VOLTE_BASE):
         'free_mb': int(nio.free_space_bytes(folder) // (1024 * 1024)),
         'volte_installed': tap['volte_installed'],
         'volte_tap_configured': tap['volte_tap_configured'],
+        'led_color': hardware_io.LED_RECORDING_COLOR,
     }
 
 
@@ -259,8 +264,15 @@ def run_daemon(base=BASE, max_loops=None):
     last_poll = 0.0
     cfg = load_config(base)
     decision = {'eligible': False, 'hold_only': False, 'reason': 'idle', 'primary': None}
+    buttons = hardware_io.ButtonMonitor()
+    led = hardware_io.RecordingLedController()
+    led.cancel_stale()
+
+    def _sync_led(active_recording, current_cfg):
+        led.set_active(bool(active_recording and current_cfg.get('led_indicator', False)))
 
     def _close_session():
+        led.set_active(False)
         if session is None:
             return
         try:
@@ -295,6 +307,7 @@ def run_daemon(base=BASE, max_loops=None):
             if max_loops is not None and loops > max_loops:
                 break
 
+            mute_toggled = buttons.poll()
             now = time.time()
             if session is None or (now - last_poll) >= 0.25:
                 last_poll = now
@@ -319,9 +332,15 @@ def run_daemon(base=BASE, max_loops=None):
                 if session is not None:
                     _close_session()
                     session = None
+                else:
+                    led.set_active(False)
                 manual_override = None
+                buttons.reset()
                 time.sleep(0.35)
                 continue
+
+            if mute_toggled and cfg.get('consent_acknowledged'):
+                manual_override = 'force_off' if session is not None else 'force_on'
 
             want_record = False
             if cfg.get('enabled') and cfg.get('consent_acknowledged'):
@@ -338,7 +357,10 @@ def run_daemon(base=BASE, max_loops=None):
                 if session is not None:
                     _close_session()
                     session = None
-                time.sleep(0.3)
+                else:
+                    led.set_active(False)
+                if buttons.wait_or_sleep(0.3) and cfg.get('consent_acknowledged'):
+                    manual_override = 'force_on'
                 continue
 
             if session is None and decision['eligible']:
@@ -374,11 +396,14 @@ def run_daemon(base=BASE, max_loops=None):
                             'connection_type': primary.get('connection_type') or 'unknown',
                         },
                     }
+                    _sync_led(True, cfg)
                 except Exception:
+                    led.set_active(False)
                     time.sleep(0.5)
                     continue
 
             if session is not None:
+                _sync_led(True, cfg)
                 try:
                     chunk = session['qsa'].read_chunk(apply_gain=True)
                 except Exception:
@@ -416,6 +441,8 @@ def run_daemon(base=BASE, max_loops=None):
     finally:
         if session is not None:
             _close_session()
+        led.close()
+        buttons.close()
         try:
             if os.path.isfile(paths(base)['pid']):
                 os.unlink(paths(base)['pid'])

@@ -43,6 +43,10 @@ bool RecorderController::autoRecord() const {
     return cfg.value("enabled", true).toBool() && cfg.value("trigger_mode", "auto").toString() == "auto";
 }
 
+bool RecorderController::ledIndicator() const {
+    return m_state.value("config").toMap().value("led_indicator", false).toBool();
+}
+
 bool RecorderController::includeNumber() const {
     return m_state.value("config").toMap().value("include_number").toBool();
 }
@@ -93,6 +97,12 @@ void RecorderController::setAutoRecord(bool enabled) {
     QVariantMap payload;
     payload.insert("enabled", true);
     payload.insert("trigger_mode", enabled ? "auto" : "manual");
+    runRootAction("set-config", payload);
+}
+
+void RecorderController::setLedIndicator(bool enabled) {
+    QVariantMap payload;
+    payload.insert("led_indicator", enabled);
     runRootAction("set-config", payload);
 }
 

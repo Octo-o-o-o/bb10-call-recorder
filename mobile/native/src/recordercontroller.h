@@ -21,6 +21,7 @@ class RecorderController : public QObject {
     Q_PROPERTY(bool callEligible READ callEligible NOTIFY stateChanged)
     Q_PROPERTY(bool consentAcknowledged READ consentAcknowledged NOTIFY stateChanged)
     Q_PROPERTY(bool autoRecord READ autoRecord NOTIFY stateChanged)
+    Q_PROPERTY(bool ledIndicator READ ledIndicator NOTIFY stateChanged)
     Q_PROPERTY(bool includeNumber READ includeNumber NOTIFY stateChanged)
     Q_PROPERTY(bool sdAvailable READ sdAvailable NOTIFY stateChanged)
     Q_PROPERTY(bool volteInstalled READ volteInstalled NOTIFY stateChanged)
@@ -47,6 +48,7 @@ public:
     bool callEligible() const { return m_state.value("call_eligible").toBool(); }
     bool consentAcknowledged() const;
     bool autoRecord() const;
+    bool ledIndicator() const;
     bool includeNumber() const;
     bool sdAvailable() const { return m_state.value("sd_available").toBool(); }
     bool volteInstalled() const { return m_state.value("volte_installed").toBool(); }
@@ -62,6 +64,7 @@ public:
     Q_INVOKABLE void startManual();
     Q_INVOKABLE void stopManual();
     Q_INVOKABLE void setAutoRecord(bool enabled);
+    Q_INVOKABLE void setLedIndicator(bool enabled);
     Q_INVOKABLE void setStorageLocation(const QString &location);
     Q_INVOKABLE void setIncludeNumber(bool include);
     Q_INVOKABLE void setVolteTap(bool enabled);

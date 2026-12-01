@@ -73,7 +73,7 @@ def install_all(custom_config='', bar_override=None):
     if app_result.get('state') != 'installed':
         raise RuntimeError(app_result.get('error') or ('bar_install_state:' + str(app_result.get('state'))))
     stage_and_run('install', conn=conn)
-    stage_and_run('set-config', {'consent_acknowledged': True, 'enabled': True, 'trigger_mode': 'auto'}, conn=conn)
+    stage_and_run('set-config', {'consent_acknowledged': True, 'enabled': True}, conn=conn)
     status = stage_and_run('status', conn=conn)
     status['mobile_app'] = app_result
     return status
@@ -103,7 +103,7 @@ def main():
     if args.action == 'install':
         conn = connect_phone(custom_config=args.ssh_config)
         stage_and_run('install', conn=conn)
-        stage_and_run('set-config', {'consent_acknowledged': True, 'enabled': True, 'trigger_mode': 'auto'}, conn=conn)
+        stage_and_run('set-config', {'consent_acknowledged': True, 'enabled': True}, conn=conn)
         print(json.dumps(stage_and_run('status', conn=conn), indent=2))
         return
 

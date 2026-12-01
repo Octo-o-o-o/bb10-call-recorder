@@ -12,6 +12,7 @@ import service
 
 DEVICE_MODULES = (
     'native_io.py',
+    'hardware_io.py',
     'pps_calls.py',
     'wav_writer.py',
     'qsa_fallback.py',

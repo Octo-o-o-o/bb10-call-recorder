@@ -14,16 +14,72 @@ Page {
             topPadding: 16
             bottomPadding: 32
 
-            CheckBox {
-                text: settingsPage.t("auto_record")
-                checked: recorderController.autoRecord
-                enabled: recorderController.installed && !recorderController.busy
-                onCheckedChanged: {
-                    if (checked !== recorderController.autoRecord) {
-                        recorderController.setAutoRecord(checked);
+            Container {
+                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                horizontalAlignment: HorizontalAlignment.Fill
+                topPadding: 8
+                bottomPadding: 4
+                Label {
+                    text: settingsPage.t("auto_record")
+                    multiline: true
+                    verticalAlignment: VerticalAlignment.Center
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1.0 }
+                    textFormat: TextFormat.Plain
+                }
+                ToggleButton {
+                    checked: recorderController.autoRecord
+                    enabled: recorderController.installed && !recorderController.busy
+                    verticalAlignment: VerticalAlignment.Center
+                    onCheckedChanged: {
+                        if (checked !== recorderController.autoRecord) {
+                            recorderController.setAutoRecord(checked);
+                        }
                     }
                 }
             }
+
+            Label {
+                visible: !recorderController.autoRecord
+                text: settingsPage.t("auto_record_off_hint")
+                multiline: true
+                textStyle.fontSize: FontSize.Small
+                textFormat: TextFormat.Plain
+                bottomPadding: 8
+            }
+
+            Container {
+                layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                horizontalAlignment: HorizontalAlignment.Fill
+                topPadding: 8
+                bottomPadding: 4
+                Label {
+                    text: settingsPage.t("led_indicator")
+                    multiline: true
+                    verticalAlignment: VerticalAlignment.Center
+                    layoutProperties: StackLayoutProperties { spaceQuota: 1.0 }
+                    textFormat: TextFormat.Plain
+                }
+                ToggleButton {
+                    checked: recorderController.ledIndicator
+                    enabled: recorderController.installed && !recorderController.busy
+                    verticalAlignment: VerticalAlignment.Center
+                    onCheckedChanged: {
+                        if (checked !== recorderController.ledIndicator) {
+                            recorderController.setLedIndicator(checked);
+                        }
+                    }
+                }
+            }
+
+            Label {
+                text: settingsPage.t("led_indicator_hint")
+                multiline: true
+                textStyle.fontSize: FontSize.XSmall
+                textFormat: TextFormat.Plain
+                bottomPadding: 12
+            }
+
+            Divider {}
 
             CheckBox {
                 text: settingsPage.t("include_number")

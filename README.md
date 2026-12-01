@@ -28,19 +28,19 @@
 
 | 文件 | 适用场景 | 下载链接（国内高速 R2 镜像） |
 | --- | --- | --- |
-| `bb10-call-recorder-0.1.0.1.bar` | **方式一（最简单）**：使用 Sachesi / Darcy BBTools / Chrome 插件直接装入手机 | [下载 `.bar`](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r1/bb10-call-recorder-0.1.0.1.bar) · [SHA-256](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r1/bb10-call-recorder-0.1.0.1.bar.sha256) |
-| `bb10-call-recorder-0.1.0-r1-windows-x64.exe` | **方式二（已配对电脑一键装）**：自动复用本机 `BB10 VoLTE` 配对记录，一键装好桌面图标 + 后台服务 | [下载 Windows 助手 `.exe`](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r1/bb10-call-recorder-0.1.0-r1-windows-x64.exe) · [SHA-256](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r1/bb10-call-recorder-0.1.0-r1-windows-x64.exe.sha256) |
-| `bb10-call-recorder-0.1.0.1-bootstrap.zip` | **方式三（AutoRoot 扩展包）**：供熟悉 AutoRoot 安装器的进阶用户导入 | [下载 `bootstrap.zip`](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r1/bb10-call-recorder-0.1.0.1-bootstrap.zip) · [SHA-256](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r1/bb10-call-recorder-0.1.0.1-bootstrap.zip.sha256) |
+| `bb10-call-recorder-0.1.0.2.bar` | **方式一（最简单）**：使用 Sachesi / Darcy BBTools / Chrome 插件直接装入手机 | [下载 `.bar`](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r2/bb10-call-recorder-0.1.0.2.bar) · [SHA-256](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r2/bb10-call-recorder-0.1.0.2.bar.sha256) |
+| `bb10-call-recorder-0.1.0-r2-windows-x64.exe` | **方式二（已配对电脑一键装）**：自动复用本机 `BB10 VoLTE` 配对记录，一键装好桌面图标 + 后台服务 | [下载 Windows 助手 `.exe`](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r2/bb10-call-recorder-0.1.0-r2-windows-x64.exe) · [SHA-256](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r2/bb10-call-recorder-0.1.0-r2-windows-x64.exe.sha256) |
+| `bb10-call-recorder-0.1.0.2-bootstrap.zip` | **方式三（AutoRoot 扩展包）**：供熟悉 AutoRoot 安装器的进阶用户导入 | [下载 `bootstrap.zip`](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r2/bb10-call-recorder-0.1.0.2-bootstrap.zip) · [SHA-256](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r2/bb10-call-recorder-0.1.0.2-bootstrap.zip.sha256) |
 
-> 全部发行文件与总校验表亦可在 [GitHub Releases (`v0.1.0-r1`)](https://github.com/Octo-o-o-o/bb10-call-recorder/releases/tag/v0.1.0-r1) 获取。
+> 全部发行文件与总校验表亦可在 [GitHub Releases (`v0.1.0-r2`)](https://github.com/Octo-o-o-o/bb10-call-recorder/releases/tag/v0.1.0-r2) 获取。
 
 ### 方式一：手机侧载 `.bar`（无需电脑 SSH 配对）
 1. 确保您的黑莓 BB10 手机已完成 Root（例如已使用过 [BB10 VoLTE](https://bb10-volte.octoooo.com/) 或 AutoRoot，系统中存在 `/bin/__root`）。
-2. 用 Sachesi、Darcy's BBTools 或 Chrome BB10 插件安装 `bb10-call-recorder-0.1.0.1.bar`。
+2. 用 Sachesi、Darcy's BBTools 或 Chrome BB10 插件安装 `bb10-call-recorder-0.1.0.2.bar`。
 3. 在黑莓桌面打开 **「BB10 通话录音」**，点击 **「安装并启动录音后台」** 并确认合规提示，即告完成！此后重启手机也会随 AutoRoot 自动在后台启动。
 
 ### 方式二：Windows 桌面安装助手一键安装
-1. 若您的电脑曾使用过 `BB10 VoLTE` 连接这台手机，用 USB 连接手机并打开 `bb10-call-recorder-0.1.0-r1-windows-x64.exe`。
+1. 若您的电脑曾使用过 `BB10 VoLTE` 连接这台手机，用 USB 连接手机并打开 `bb10-call-recorder-0.1.0-r2-windows-x64.exe`。
 2. 点击 **「一键安装手机 App 与开启自动录音」**，约 20 秒即可同时把「BB10 通话录音」图标装上手机桌面并启动后台服务。
 
 ---

@@ -13,14 +13,14 @@ from bar_installer import BUNDLED_BAR_REL
 from desktop_paths import desktop_release_version, resource_root
 from ssh_deploy import inspect_full_phone, install_all, stage_and_run
 
-BG = '#F5F4EF'
-CARD = '#FFFFFF'
-BORDER = '#DFDDD4'
-PRIMARY = '#233D32'
-PRIMARY_ACTIVE = '#1A2E26'
-TEXT = '#1F2924'
-MUTED = '#5C6B63'
-WARN = '#8A4B18'
+BG = '#F6F3EC'
+CARD = '#FFFDFA'
+BORDER = '#DCDAD0'
+PRIMARY = '#9E4B2E'
+PRIMARY_ACTIVE = '#843D24'
+TEXT = '#1C201D'
+MUTED = '#555B55'
+WARN = '#B76546'
 
 STRINGS = {
     'zh': {
@@ -172,7 +172,7 @@ class RecorderDesktopApp:
         btn_col.pack(side='right')
         self.btn_octo = tk.Button(
             btn_col, command=self.open_support_dialog,
-            bg=PRIMARY, fg='#FFFFFF', activebackground=PRIMARY_ACTIVE, activeforeground='#FFFFFF',
+            bg=PRIMARY, fg='#FFFDFA', activebackground=PRIMARY_ACTIVE, activeforeground='#FFFDFA',
             relief='flat', padx=12, pady=6, font=('Segoe UI', 9, 'bold'), cursor='hand2',
         )
         self.btn_octo.pack(side='left', padx=(0, 8))
@@ -217,7 +217,7 @@ class RecorderDesktopApp:
 
         self.btn_install_all = tk.Button(
             self.card_act, command=self.run_install_all,
-            bg=PRIMARY, fg='#FFFFFF', activebackground=PRIMARY_ACTIVE, activeforeground='#FFFFFF',
+            bg=PRIMARY, fg='#FFFDFA', activebackground=PRIMARY_ACTIVE, activeforeground='#FFFDFA',
             relief='flat', pady=10, font=('Segoe UI', 10, 'bold'), cursor='hand2',
         )
         self.btn_install_all.pack(fill='x', pady=(0, 8))
@@ -276,21 +276,30 @@ class RecorderDesktopApp:
         app_state = app.get('state', 'unknown')
         rec_count = len(st.get('recordings') or [])
         svc_alive = st.get('daemon_alive')
+        cfg = st.get('config') or {}
+        auto_on = bool(cfg.get('enabled', True) and cfg.get('trigger_mode', 'auto') == 'auto')
+        led_on = bool(cfg.get('led_indicator', False))
         engine = 'VoLTE Digital + QSA' if st.get('volte_tap_configured') else 'QSA 16kHz (+18 dB)'
         if self.lang == 'zh':
             svc_txt = ('运行中 (PID ' + str(st.get('daemon_pid')) + ')') if svc_alive else ('已安装但未运行' if st.get('installed') else '未安装')
             app_txt = ('已安装 v' + str(app.get('version', ''))) if app_state == 'installed' else ('未安装' if app_state == 'absent' else app_state)
+            auto_txt = '开（通话自动录）' if auto_on else '关（双击静音键开关录音）'
+            led_txt = '开（柔青色）' if led_on else '关'
             lines = [
                 '已连接设备：' + str(variant) + '（OS ' + str(os_ver) + '）  ·  剩余空间：' + str(st.get('free_mb', '?')) + ' MB',
                 '桌面图标 App：' + app_txt + '  ·  后台自动录音服务：' + svc_txt,
+                '默认自动录音：' + auto_txt + '  ·  录音呼吸灯：' + led_txt,
                 '音频引擎：' + engine + '  ·  本机已有录音：' + str(rec_count) + ' 条（' + str(st.get('output_folder', '')) + '）',
             ]
         else:
             svc_txt = ('Running (PID ' + str(st.get('daemon_pid')) + ')') if svc_alive else ('Stopped' if st.get('installed') else 'Not installed')
             app_txt = ('Installed v' + str(app.get('version', ''))) if app_state == 'installed' else app_state
+            auto_txt = 'ON' if auto_on else 'OFF (Double-press Mute key)'
+            led_txt = 'ON (Soft Cyan)' if led_on else 'OFF'
             lines = [
                 'Connected Phone: ' + str(variant) + ' (OS ' + str(os_ver) + ')  ·  Free Space: ' + str(st.get('free_mb', '?')) + ' MB',
                 'Home-Screen App: ' + app_txt + '  ·  Background Daemon: ' + svc_txt,
+                'Auto-Record: ' + auto_txt + '  ·  Breathing LED: ' + led_txt,
                 'Audio Source: ' + engine + '  ·  Saved Recordings: ' + str(rec_count) + ' (' + str(st.get('output_folder', '')) + ')',
             ]
         self.lbl_status.configure(text='\n'.join(lines), fg=TEXT)
@@ -357,7 +366,7 @@ class RecorderDesktopApp:
     def run_install_service(self):
         def task():
             stage_and_run('install', custom_config=self.custom_ssh)
-            stage_and_run('set-config', {'consent_acknowledged': True, 'enabled': True, 'trigger_mode': 'auto'},
+            stage_and_run('set-config', {'consent_acknowledged': True, 'enabled': True},
                           custom_config=self.custom_ssh)
             return inspect_full_phone(custom_config=self.custom_ssh)
 

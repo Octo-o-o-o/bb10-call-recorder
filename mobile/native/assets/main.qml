@@ -113,6 +113,80 @@ NavigationPane {
                     onClicked: recorderController.installService()
                 }
 
+                Container {
+                    visible: recorderController.installed && recorderController.consentAcknowledged
+                    topPadding: 8
+                    bottomPadding: 8
+                    Divider {}
+
+                    Container {
+                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                        horizontalAlignment: HorizontalAlignment.Fill
+                        topPadding: 8
+                        bottomPadding: 4
+                        Label {
+                            text: nav.t("auto_record")
+                            multiline: true
+                            verticalAlignment: VerticalAlignment.Center
+                            layoutProperties: StackLayoutProperties { spaceQuota: 1.0 }
+                            textFormat: TextFormat.Plain
+                        }
+                        ToggleButton {
+                            checked: recorderController.autoRecord
+                            enabled: recorderController.installed && !recorderController.busy
+                            verticalAlignment: VerticalAlignment.Center
+                            onCheckedChanged: {
+                                if (checked !== recorderController.autoRecord) {
+                                    recorderController.setAutoRecord(checked);
+                                }
+                            }
+                        }
+                    }
+
+                    Label {
+                        visible: !recorderController.autoRecord
+                        text: nav.t("auto_record_off_hint")
+                        multiline: true
+                        textStyle.fontSize: FontSize.Small
+                        textFormat: TextFormat.Plain
+                        bottomPadding: 8
+                    }
+
+                    Container {
+                        layout: StackLayout { orientation: LayoutOrientation.LeftToRight }
+                        horizontalAlignment: HorizontalAlignment.Fill
+                        topPadding: 8
+                        bottomPadding: 4
+                        Label {
+                            text: nav.t("led_indicator")
+                            multiline: true
+                            verticalAlignment: VerticalAlignment.Center
+                            layoutProperties: StackLayoutProperties { spaceQuota: 1.0 }
+                            textFormat: TextFormat.Plain
+                        }
+                        ToggleButton {
+                            checked: recorderController.ledIndicator
+                            enabled: recorderController.installed && !recorderController.busy
+                            verticalAlignment: VerticalAlignment.Center
+                            onCheckedChanged: {
+                                if (checked !== recorderController.ledIndicator) {
+                                    recorderController.setLedIndicator(checked);
+                                }
+                            }
+                        }
+                    }
+
+                    Label {
+                        text: nav.t("led_indicator_hint")
+                        multiline: true
+                        textStyle.fontSize: FontSize.XSmall
+                        textFormat: TextFormat.Plain
+                        bottomPadding: 8
+                    }
+
+                    Divider {}
+                }
+
                 Button {
                     text: recorderController.recordingActive ? nav.t("stop_manual") : nav.t("start_manual")
                     visible: recorderController.installed && recorderController.consentAcknowledged

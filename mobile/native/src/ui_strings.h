@@ -32,7 +32,14 @@ inline QString recorderLabel(const QString &lang, const QString &key) {
     if (key == "stop_play") return en ? "Stop" : QString::fromUtf8("停止");
     if (key == "delete") return en ? "Delete" : QString::fromUtf8("删除");
     if (key == "empty_list") return en ? "No call recordings yet." : QString::fromUtf8("暂无通话录音记录。");
-    if (key == "auto_record") return en ? "Automatically record connected calls" : QString::fromUtf8("通话接通后自动开始录音");
+    if (key == "auto_record") return en ? "Auto-record calls (Default ON)" : QString::fromUtf8("通话自动录音（默认开启）");
+    if (key == "auto_record_off_hint") return en
+        ? "Auto-record is off. Double-press the side Mute key during a call to start or stop call recording."
+        : QString::fromUtf8("已关闭自动录音。通话中双击侧边静音键，可随时打开或关闭通话录音。");
+    if (key == "led_indicator") return en ? "Recording breathing LED (Soft Cyan)" : QString::fromUtf8("录音呼吸灯提醒（柔青色）");
+    if (key == "led_indicator_hint") return en
+        ? "Pulses soft cyan while recording; avoids conflict with red alerts, yellow/green charging, and blue Bluetooth LEDs."
+        : QString::fromUtf8("录音中亮起柔和青色呼吸灯，不与系统未读红灯、充电黄/绿灯或蓝牙蓝灯冲突。");
     if (key == "storage_title") return en ? "Storage Location" : QString::fromUtf8("录音存储位置");
     if (key == "storage_internal") return en ? "Phone Shared Voice Folder" : QString::fromUtf8("手机内置共享目录（voice）");
     if (key == "storage_sd") return en ? "Removable SD Card" : QString::fromUtf8("外置 SD 存储卡");

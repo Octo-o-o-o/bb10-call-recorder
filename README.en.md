@@ -28,11 +28,11 @@ Choose whichever workflow fits your setup — no command line required:
 
 | Package | Best For | Direct Download (R2 CDN) |
 | --- | --- | --- |
-| `bb10-call-recorder-0.1.0.1.bar` | **Option 1 (Easiest)**: Sideload with Sachesi / Darcy BBTools / Chrome Extension, then tap Activate in the app | [Download `.bar`](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r1/bb10-call-recorder-0.1.0.1.bar) · [SHA-256](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r1/bb10-call-recorder-0.1.0.1.bar.sha256) |
-| `bb10-call-recorder-0.1.0-r1-windows-x64.exe` | **Option 2 (One-Click Windows Helper)**: Reuses your existing `BB10 VoLTE` PC pairing to install the app + enable auto-record in one click | [Download Windows `.exe`](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r1/bb10-call-recorder-0.1.0-r1-windows-x64.exe) · [SHA-256](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r1/bb10-call-recorder-0.1.0-r1-windows-x64.exe.sha256) |
-| `bb10-call-recorder-0.1.0.1-bootstrap.zip` | **Option 3 (AutoRoot Bootstrap)**: Addon archive for AutoRoot package installer users | [Download `bootstrap.zip`](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r1/bb10-call-recorder-0.1.0.1-bootstrap.zip) · [SHA-256](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r1/bb10-call-recorder-0.1.0.1-bootstrap.zip.sha256) |
+| `bb10-call-recorder-0.1.0.2.bar` | **Option 1 (Easiest)**: Sideload with Sachesi / Darcy BBTools / Chrome Extension, then tap Activate in the app | [Download `.bar`](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r2/bb10-call-recorder-0.1.0.2.bar) · [SHA-256](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r2/bb10-call-recorder-0.1.0.2.bar.sha256) |
+| `bb10-call-recorder-0.1.0-r2-windows-x64.exe` | **Option 2 (One-Click Windows Helper)**: Reuses your existing `BB10 VoLTE` PC pairing to install the app + enable auto-record in one click | [Download Windows `.exe`](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r2/bb10-call-recorder-0.1.0-r2-windows-x64.exe) · [SHA-256](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r2/bb10-call-recorder-0.1.0-r2-windows-x64.exe.sha256) |
+| `bb10-call-recorder-0.1.0.2-bootstrap.zip` | **Option 3 (AutoRoot Bootstrap)**: Addon archive for AutoRoot package installer users | [Download `bootstrap.zip`](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r2/bb10-call-recorder-0.1.0.2-bootstrap.zip) · [SHA-256](https://bb10-downloads.octoooo.com/call-recorder/v0.1.0-r2/bb10-call-recorder-0.1.0.2-bootstrap.zip.sha256) |
 
-> All release artifacts and `SHA256SUMS.txt` are also published on [GitHub Releases (`v0.1.0-r1`)](https://github.com/Octo-o-o-o/bb10-call-recorder/releases/tag/v0.1.0-r1).
+> All release artifacts and `SHA256SUMS.txt` are also published on [GitHub Releases (`v0.1.0-r2`)](https://github.com/Octo-o-o-o/bb10-call-recorder/releases/tag/v0.1.0-r2).
 
 ---
 

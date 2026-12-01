@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / 'device') not in sys.path:
     sys.path.insert(0, str(ROOT / 'device'))
 
+import hardware_io
 import native_io as nio
 import pcm_mixer
 import pps_calls
@@ -134,8 +135,18 @@ class ServiceConfigAndIndexTests(unittest.TestCase):
             voice = str(Path(tmp) / 'voice')
             with mock.patch.object(service, 'INTERNAL_VOICE_DIR', voice), \
                  mock.patch.object(service, 'SDCARD_ROOT', str(Path(tmp) / 'nosd')):
-                cfg = service.save_config({'trigger_mode': 'manual', 'consent_acknowledged': True}, base=base)
+                cfg = service.load_config(base=base)
+                self.assertTrue(cfg['enabled'])
+                self.assertEqual(cfg['trigger_mode'], 'auto')
+                self.assertFalse(cfg['led_indicator'])
+
+                cfg = service.save_config({
+                    'trigger_mode': 'manual',
+                    'led_indicator': True,
+                    'consent_acknowledged': True,
+                }, base=base)
                 self.assertEqual(cfg['trigger_mode'], 'manual')
+                self.assertTrue(cfg['led_indicator'])
                 self.assertTrue(cfg['consent_acknowledged'])
 
                 tap = service.set_volte_tap(True, volte_base=volte)
@@ -160,6 +171,147 @@ class ServiceConfigAndIndexTests(unittest.TestCase):
                 deleted = service.delete_recording('20261118_120000_abcd', base=base)
                 self.assertTrue(deleted['deleted'])
                 self.assertEqual(len(service.list_recordings(base=base)['recordings']), 0)
+
+
+class HardwareButtonAndLedTests(unittest.TestCase):
+    def test_parse_button_events_and_double_press_detector(self):
+        raw = b'@status\n[n]bid_plus::b_down\nbid_playpause::b_down\nbid_playpause::b_up\n'
+        parsed = hardware_io.parse_button_events(raw)
+        self.assertEqual(parsed, [
+            ('bid_plus', 'b_down'),
+            ('bid_playpause', 'b_down'),
+            ('bid_playpause', 'b_up'),
+        ])
+
+        det = hardware_io.MuteDoublePressDetector()
+        # Single press does not trigger
+        self.assertFalse(det.feed_raw(b'bid_playpause::b_down\n', now=10.00))
+        self.assertFalse(det.feed_raw(b'bid_playpause::b_up\n', now=10.06))
+        # Contact bounce (< 50 ms) does not trigger
+        self.assertFalse(det.feed_raw(b'bid_playpause::b_down\n', now=10.02))
+        self.assertFalse(det.feed_raw(b'bid_playpause::b_up\n', now=10.08))
+        # Slow second press (> 650 ms) resets window without triggering
+        self.assertFalse(det.feed_raw(b'bid_playpause::b_down\n', now=11.00))
+        self.assertFalse(det.feed_raw(b'bid_playpause::b_up\n', now=11.05))
+        # Repeated b_down without b_up does not trigger
+        self.assertFalse(det.feed_raw(b'bid_playpause::b_down\n', now=12.00))
+        self.assertFalse(det.feed_raw(b'bid_playpause::b_down\n', now=12.20))
+        self.assertFalse(det.feed_raw(b'bid_playpause::b_up\n', now=12.22))
+        # Valid double-press within 50..650 ms triggers once
+        self.assertTrue(det.feed_raw(b'bid_playpause::b_down\n', now=12.30))
+        self.assertFalse(det.feed_raw(b'bid_playpause::b_up\n', now=12.35))
+        # Immediate third press is suppressed by cooldown
+        self.assertFalse(det.feed_raw(b'bid_playpause::b_down\n', now=12.45))
+
+    def test_led_pps_encoding_and_controller(self):
+        req = hardware_io.encode_led_request()
+        self.assertEqual(
+            req,
+            b'msg::requestLED\ndat:json:{"blinkCount":0,"color":"cyan","id":"bb10_call_recorder"}\n',
+        )
+        can = hardware_io.encode_led_cancel()
+        self.assertEqual(
+            can,
+            b'msg::cancelLED\ndat:json:{"id":"bb10_call_recorder"}\n',
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            led_file = str(Path(tmp) / 'led_control')
+            Path(led_file).write_bytes(b'')
+            ctl = hardware_io.RecordingLedController(pps_path=led_file)
+            self.assertTrue(ctl.set_active(True))
+            # Idempotent repeated activation writes only once
+            self.assertTrue(ctl.set_active(True))
+            self.assertTrue(ctl.set_active(False))
+            ctl.close()
+            written = Path(led_file).read_bytes()
+            self.assertIn(b'msg::requestLED', written)
+            self.assertIn(b'"color":"cyan"', written)
+            self.assertIn(b'msg::cancelLED', written)
+
+    def test_daemon_mute_double_press_toggles_recording_and_led(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = str(Path(tmp) / 'rec')
+            voice = str(Path(tmp) / 'voice')
+            service.save_config({
+                'enabled': True,
+                'trigger_mode': 'manual',
+                'led_indicator': True,
+                'consent_acknowledged': True,
+            }, base=base)
+
+            led_states = []
+
+            class FakeLed(object):
+                def cancel_stale(self):
+                    led_states.append('cancel_stale')
+
+                def set_active(self, active, color=None):
+                    led_states.append(bool(active))
+                    return True
+
+                def close(self):
+                    led_states.append('close')
+
+            # Loop 1: no toggle -> stays idle; wait_or_sleep returns True (double-press!) -> sets force_on
+            # Loop 2: starts recording + turns LED on + writes 1 chunk
+            # Loop 3: poll() returns True (second double-press!) -> stops recording + turns LED off
+            poll_seq = iter([False, False, True, False])
+            wait_seq = iter([True, False, False])
+
+            class FakeButtons(object):
+                def poll(self, now=None):
+                    return next(poll_seq, False)
+
+                def wait_or_sleep(self, timeout):
+                    return next(wait_seq, False)
+
+                def reset(self):
+                    pass
+
+                def close(self):
+                    pass
+
+            class FakeQsa(object):
+                def start(self):
+                    pass
+
+                def read_chunk(self, apply_gain=True):
+                    return b'\x10\x00' * 160
+
+                def close(self):
+                    pass
+
+            connected_snap = {
+                'source': '/fake',
+                'calls': [{
+                    'id': 'c1',
+                    'state': 'connected',
+                    'calltype': 'voice',
+                    'is_emergency': False,
+                    'connection_type': 'ir_92',
+                    'connection_path': 'ims_cellular',
+                    'is_volte_hint': True,
+                    'number': '10000',
+                }],
+            }
+
+            with mock.patch.object(service, 'INTERNAL_VOICE_DIR', voice), \
+                 mock.patch.object(service, 'SDCARD_ROOT', str(Path(tmp) / 'nosd')), \
+                 mock.patch.object(service.hardware_io, 'ButtonMonitor', FakeButtons), \
+                 mock.patch.object(service.hardware_io, 'RecordingLedController', FakeLed), \
+                 mock.patch.object(service.qsa_fallback, 'QsaMicCapture', FakeQsa), \
+                 mock.patch.object(service.pps_calls, 'read_calls_snapshot', return_value=connected_snap), \
+                 mock.patch.object(service.wav_writer, 'MIN_FREE_BYTES', 1024, create=True), \
+                 mock.patch.object(service.time, 'sleep', return_value=None):
+                rc = service.run_daemon(base=base, max_loops=3)
+                self.assertEqual(rc, 0)
+                self.assertEqual(led_states[0], 'cancel_stale')
+                self.assertIn(True, led_states)
+                self.assertEqual(led_states[-1], 'close')
+                # Verify a WAV recording was created and indexed during the toggled-on loop
+                recs = service.list_recordings(base=base)['recordings']
+                self.assertEqual(len(recs), 1)
 
 
 if __name__ == '__main__':
