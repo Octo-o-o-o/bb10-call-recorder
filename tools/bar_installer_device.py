@@ -21,7 +21,7 @@ APP_ROOT = '/apps'
 INSTALLER = '/var/rootdata/installer'
 PPS = '/pps/system/installer/upd/current'
 TERMINAL = ('completed', 'failed', 'conflict')
-PACKAGE_NAME = 'com.octolab.bb10recorder'
+PACKAGE_NAME = 'com.octoooo.bb10recorder'
 
 
 class InstallError(Exception):

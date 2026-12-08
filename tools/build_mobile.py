@@ -60,14 +60,14 @@ def build_bar(version=PROJECT['mobile_version']):
     subprocess.run(cmd + ['cmake', '--build', '/src/build/cmake', '--parallel', '2'], check=True)
     subprocess.run(cmd + [
         'blackberry-nativepackager', '-devMode', '-package',
-        'build/com.octolab.bb10recorder.bar', 'bar-descriptor.build.xml',
+        'build/com.octoooo.bb10recorder.bar', 'bar-descriptor.build.xml',
         '-configuration', 'Device-Debug',
     ], check=True)
 
     dist = ROOT / 'dist'
     dist.mkdir(parents=True, exist_ok=True)
     out_bar = dist / ('bb10-call-recorder-' + version + '.bar')
-    shutil.copyfile(source / 'build/com.octolab.bb10recorder.bar', out_bar)
+    shutil.copyfile(source / 'build/com.octoooo.bb10recorder.bar', out_bar)
     return {'bar': str(out_bar), 'version': version, 'bytes': out_bar.stat().st_size}
 
 

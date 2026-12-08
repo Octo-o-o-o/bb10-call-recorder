@@ -1,6 +1,6 @@
 # BB10 Call Recorder (`bb10-call-recorder`)
 
-[中文说明](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Sister Project: BB10 VoLTE](https://bb10-volte.octoooo.com/en/) · [OctoLab](https://octoooo.com/)
+[中文说明](README.md) · [Translating](TRANSLATING.md) · [Architecture](docs/ARCHITECTURE.md) · [Sister Project: BB10 VoLTE](https://bb10-volte.octoooo.com/en/) · [OctoLab](https://octoooo.com/)
 
 A **100% offline, native call recording app and background daemon** for rooted **BlackBerry 10** phones (`OS 10.3.3.3216` — Q10, Classic Q20, Passport, P'9983, and all hardware variants).
 

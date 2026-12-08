@@ -73,7 +73,7 @@ def check(require_bar=False, check_git=False):
             raise RuntimeError('Missing required file: ' + rel)
 
     project = json.loads((ROOT / 'project.json').read_text(encoding='utf-8'))
-    if project.get('name') != 'bb10-call-recorder' or project.get('package_id') != 'com.octolab.bb10recorder':
+    if project.get('name') != 'bb10-call-recorder' or project.get('package_id') != 'com.octoooo.bb10recorder':
         raise RuntimeError('Unexpected project.json identity')
 
     # Verify strict zero-internet permission guarantee on the BB10 app descriptor

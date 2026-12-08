@@ -314,5 +314,43 @@ class HardwareButtonAndLedTests(unittest.TestCase):
                 self.assertEqual(len(recs), 1)
 
 
+class RecorderI18nTests(unittest.TestCase):
+    def test_service_language_config_allows_auto_and_community_codes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = str(Path(tmp) / 'rec')
+            cfg0 = service.load_config(base=base)
+            self.assertEqual(cfg0['language'], 'auto')
+            cfg_vi = service.save_config({'language': 'vi'}, base=base)
+            self.assertEqual(cfg_vi['language'], 'vi')
+            cfg_bad = service.save_config({'language': '../evil'}, base=base)
+            self.assertEqual(cfg_bad['language'], 'auto')
+
+    def test_desktop_i18n_packs_and_synthetic_vi_drop_in(self):
+        import json
+        tools_dir = str(ROOT / 'tools')
+        if tools_dir not in sys.path:
+            sys.path.insert(0, tools_dir)
+        import gui
+
+        packs = gui.load_desktop_packs(ROOT / 'i18n/desktop')
+        self.assertIn('en', packs)
+        self.assertIn('zh', packs)
+        self.assertEqual(gui.resolve_lang_tag('fr-FR', packs), 'en')
+        self.assertEqual(gui.resolve_lang_tag('zh_TW', packs), 'zh')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            (tdir / 'en.json').write_text((ROOT / 'i18n/desktop/en.json').read_text(encoding='utf-8'), encoding='utf-8')
+            (tdir / 'vi.json').write_text(json.dumps({
+                '_meta': {'code': 'vi', 'name': 'Vietnamese', 'native_name': 'Tiếng Việt', 'direction': 'ltr'},
+                'strings': {'check_btn': 'Kiểm tra điện thoại'},
+            }, ensure_ascii=False), encoding='utf-8')
+            vi_packs = gui.load_desktop_packs(tdir)
+            self.assertEqual(gui.resolve_lang_tag('vi-VN', vi_packs), 'vi')
+            self.assertEqual(gui.format_str(vi_packs, 'vi', 'check_btn'), 'Kiểm tra điện thoại')
+            self.assertEqual(gui.format_str(vi_packs, 'vi', 'choose_ssh_btn'), packs['en']['strings']['choose_ssh_btn'])
+            self.assertEqual(gui.sorted_pack_codes(vi_packs), ['en', 'vi'])
+
+
 if __name__ == '__main__':
     unittest.main()

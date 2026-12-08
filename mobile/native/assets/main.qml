@@ -2,7 +2,7 @@ import bb.cascades 1.4
 
 NavigationPane {
     id: nav
-    function t(key) { var l = recorderController.language; return recorderController.label(key); }
+    function t(key) { var l = recorderController.language; var _r = i18n.revision; return recorderController.label(key); }
     onPopTransitionEnded: { page.destroy(); }
 
     Page {

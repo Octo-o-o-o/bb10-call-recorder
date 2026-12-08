@@ -2,7 +2,38 @@ import bb.cascades 1.4
 
 Page {
     id: settingsPage
-    function t(key) { var l = recorderController.language; return recorderController.label(key); }
+    property bool populatingLang: false
+    function t(key) { var l = recorderController.language; var _r = i18n.revision; return recorderController.label(key); }
+    function rebuildLanguageOptions() {
+        populatingLang = true;
+        langDropDown.removeAll();
+        var langs = i18n.availableLanguages;
+        var sel = 0;
+        for (var i = 0; i < langs.length; i++) {
+            var opt = langOptionDef.createObject(langDropDown);
+            opt.text = langs[i].name;
+            opt.value = langs[i].code;
+            langDropDown.add(opt);
+            if (langs[i].code === i18n.language) {
+                sel = i;
+            }
+        }
+        langDropDown.selectedIndex = sel;
+        populatingLang = false;
+    }
+    attachedObjects: [
+        ComponentDefinition {
+            id: langOptionDef
+            Option {
+                text: ""
+                value: ""
+            }
+        }
+    ]
+    onCreationCompleted: {
+        rebuildLanguageOptions();
+        i18n.languageChanged.connect(settingsPage.rebuildLanguageOptions);
+    }
 
     titleBar: TitleBar { title: settingsPage.t("settings") }
 
@@ -116,13 +147,12 @@ Page {
             }
 
             DropDown {
+                id: langDropDown
                 title: settingsPage.t("language")
-                options: [
-                    Option { text: "中文"; value: "zh"; selected: recorderController.language === "zh" },
-                    Option { text: "English"; value: "en"; selected: recorderController.language === "en" }
-                ]
                 onSelectedOptionChanged: {
-                    if (selectedOption) recorderController.language = selectedOption.value;
+                    if (!settingsPage.populatingLang && selectedOption && selectedOption.value !== i18n.language) {
+                        recorderController.language = selectedOption.value;
+                    }
                 }
             }
 

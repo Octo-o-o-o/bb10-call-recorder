@@ -7,6 +7,8 @@
 #include <QVariantList>
 #include <QVariantMap>
 
+class I18n;
+
 class RecorderController : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
@@ -31,16 +33,16 @@ class RecorderController : public QObject {
     Q_PROPERTY(QVariantList recordings READ recordings NOTIFY stateChanged)
 
 public:
-    explicit RecorderController(QObject *parent = 0);
+    explicit RecorderController(I18n *i18n, QObject *parent = 0);
 
-    QString language() const { return m_language; }
+    QString language() const;
     void setLanguage(const QString &lang);
 
     QString statusTitle() const;
     QString statusDetail() const;
     QString engineText() const;
     QString folderText() const;
-    QString notice() const { return m_notice; }
+    QString notice() const;
 
     bool busy() const { return m_busy; }
     bool installed() const { return m_state.value("installed").toBool(); }
@@ -85,13 +87,14 @@ private slots:
 private:
     void runRootAction(const QString &action, const QVariantMap &payload = QVariantMap());
 
+    I18n *m_i18n;
     QProcess m_process;
     QTimer m_timer;
     QByteArray m_pendingInput;
     QByteArray m_output;
     QVariantMap m_state;
     QVariantList m_recordings;
-    QString m_language;
+    QString m_noticeKey;
     QString m_notice;
     bool m_busy;
 };

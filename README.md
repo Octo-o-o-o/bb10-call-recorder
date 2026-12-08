@@ -1,6 +1,6 @@
 # BB10 通话录音 (`bb10-call-recorder`)
 
-[English README](README.en.md) · [技术架构说明](docs/ARCHITECTURE.md) · [姊妹项目：BB10 VoLTE 官网](https://bb10-volte.octoooo.com/) · [OctoLab](https://octoooo.com/)
+[English README](README.en.md) · [多语言贡献 / Translating](TRANSLATING.md) · [技术架构说明](docs/ARCHITECTURE.md) · [姊妹项目：BB10 VoLTE 官网](https://bb10-volte.octoooo.com/) · [OctoLab](https://octoooo.com/)
 
 专为已获取 Root 权限的 **BlackBerry 10**（OS `10.3.3.3216`，支持 Q10 / Classic Q20 / Passport / P'9983 等全系列机型）打造的**原生离线通话录音应用与守护服务**。
 

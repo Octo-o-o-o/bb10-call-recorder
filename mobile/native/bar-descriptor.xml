@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <qnx xmlns="http://www.qnx.com/schemas/application/1.0">
-    <id>com.octolab.bb10recorder</id>
-    <name>BB10 通话录音</name>
+    <id>com.octoooo.bb10recorder</id>
+    <name>
+        BB10 Call Recorder
+        <text xml:lang="en">BB10 Call Recorder</text>
+        <text xml:lang="zh">BB10 通话录音</text>
+    </name>
     <versionNumber>0.1.0</versionNumber>
-    <buildId>2</buildId>
+    <buildId>3</buildId>
     <description>Offline call recording manager and audio player for rooted BlackBerry 10 phones.</description>
-    <author>OctoLab</author>
-    <authorId>gYAOctoLabBB10VoLTE20261102</authorId>
+    <author>OctoLab (octoooo.com)</author>
+    <authorId>gYAOctooooBB10Rec2026120201</authorId>
     <icon><image>assets/icon.png</image></icon>
     <initialWindow><autoOrients>false</autoOrients><systemChrome>none</systemChrome></initialWindow>
     <configuration name="Device-Debug">

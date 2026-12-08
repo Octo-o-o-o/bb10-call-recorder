@@ -23,6 +23,8 @@ jobs:
           python-version: '3.14'
       - name: Unit tests
         run: python -m unittest discover -s tests -v
+      - name: Check community i18n packs
+        run: python tools/check_i18n.py
       - name: GUI self-test (Linux virtual display)
         if: runner.os == 'Linux'
         run: xvfb-run -a python tools/gui.py --self-test

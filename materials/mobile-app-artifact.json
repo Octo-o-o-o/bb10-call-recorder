@@ -1,39 +1,55 @@
 {
   "schema": 1,
-  "version": "0.1.0.2",
+  "version": "0.1.0.3",
   "identity": {
-    "Package-Name": "com.octolab.bb10recorder",
-    "Package-Id": "testDev_b10recorder746d27a_",
-    "Package-Author-Id": "gYAOctoLabBB10VoLTE20261102",
+    "Package-Name": "com.octoooo.bb10recorder",
+    "Package-Id": "testDev_b10recordere3f78b8_",
+    "Package-Author-Id": "gYAOctooooBB10Rec2026120201",
     "Package-Architecture": "armle-v7",
-    "Package-Version": "0.1.0.2",
-    "Application-Id": "testDev_b10recorder746d27a_",
-    "Application-Version": "0.1.0.2"
+    "Package-Version": "0.1.0.3",
+    "Application-Id": "testDev_b10recordere3f78b8_",
+    "Application-Version": "0.1.0.3"
   },
   "filename": "bb10-call-recorder.bar",
-  "bar_sha256": "c5c5f411d667c57868f3921d1f3a3069e7f5c56477f327ce3abe9bc1417065e2",
-  "bar_size": 301807,
-  "platform_manifest_sha256": "86c99694984c005ac7e9c94507d6622ec21fddc6274d1529d186217e401d407b",
+  "bar_sha256": "d52e0eb5cc79ddb7726aa6d290e3db6bb71fbee08496511289ae4b0164450ac2",
+  "bar_size": 337528,
+  "platform_manifest_sha256": "81179f5df6487db8241d032e512836824b04dae9d53530ca8483fab16ccf6345",
   "installed_files": {
     "META-INF/MANIFEST.MF": {
-      "sha256": "86c99694984c005ac7e9c94507d6622ec21fddc6274d1529d186217e401d407b",
-      "size": 5565
+      "sha256": "81179f5df6487db8241d032e512836824b04dae9d53530ca8483fab16ccf6345",
+      "size": 6259
+    },
+    "META-INF/MANIFEST_zh.bbr": {
+      "sha256": "47a43bc930c38d5b8e868656a5ab5364159b281616f4697244f0d8e154a3e726",
+      "size": 265
+    },
+    "META-INF/MANIFEST_en.bbr": {
+      "sha256": "c53d01e53abca91c14a7fd4cdf23593e9e47286423dc2c21cb8e04d2da4c3e08",
+      "size": 267
     },
     "native/bar-descriptor.build.xml": {
-      "sha256": "b564f4830cb8b663ec64590abed3d13e6a094cb8a9f59b1a0898c35cacbd51e9",
-      "size": 1044
+      "sha256": "e90dec3f58cb1057baea62c1cc3544f5fe086bb6e6dcd20d2150c10faf1e5114",
+      "size": 1180
+    },
+    "native/assets/i18n/en.json": {
+      "sha256": "cec9e2864e96187f2c17bac2c6c3aada63a5d73498c5b55f2fce79e23712f5da",
+      "size": 3851
+    },
+    "native/assets/i18n/zh.json": {
+      "sha256": "63ea1a62dc47f0017606d6736af714fbbec844d3f288ca001d95d98823090703",
+      "size": 4033
     },
     "native/assets/icon.png": {
-      "sha256": "f0ca6be35024b9422087efb04a9303f958b5c5c2a5a9c3b9d8d6e78b0101adfd",
-      "size": 8179
+      "sha256": "5d0ea44be4241f36484686cea50632213844527d72a8305792cf310edfe45498",
+      "size": 2485
     },
     "native/assets/main.qml": {
-      "sha256": "9685a29e0bfff50cf509b22abde98aa30f8fac757ab3f75ae43ad5e53cbf0243",
-      "size": 9469
+      "sha256": "258a9b64a72f994a29ae1a996f9bfbdbd5540f9df803a4c5cf2b0eaba9255d21",
+      "size": 9493
     },
     "native/assets/RecordingsPage.qml": {
-      "sha256": "1c2cfc82bedae61191341d725cdea8abb498e46ddd53eef91505974eeb657e0e",
-      "size": 3299
+      "sha256": "3b719368e4ced4d82ae45e8401b266b22e448f2ddb549913db1d52c195d8c1ee",
+      "size": 3323
     },
     "native/assets/runtime/device/boot.sh": {
       "sha256": "944f62684914c9d12339304325d242184bcf914c804eec78c310141a135abd94",
@@ -64,8 +80,8 @@
       "size": 8421
     },
     "native/assets/runtime/device/service.py": {
-      "sha256": "a4f564f65dc05adfa023b0b8845016b49971ef4e60fdb250893efe5ca8cc1e87",
-      "size": 18662
+      "sha256": "2669bbeeb42bc7381bd6afc80ccd1bb3267393b3bc87b73d3da7b10f85d2dab2",
+      "size": 18840
     },
     "native/assets/runtime/device/wav_writer.py": {
       "sha256": "3cb86b94e0d06ded51d7fc283852c129684a629785854cad0b13a82121ddd4a4",
@@ -76,8 +92,8 @@
       "size": 3767
     },
     "native/assets/SettingsPage.qml": {
-      "sha256": "254e6af450cd8548ab601431bf468a27a3ae0d4727949fae13b64ca12091aa6a",
-      "size": 5940
+      "sha256": "552d777f9ddaf95832a6f04c6bbb86f972c5293b63e443e2cae715afac6b4d91",
+      "size": 6801
     },
     "native/assets/support/alipay-19_90.png": {
       "sha256": "ac61ce94f79108b084d44b6c942c9973b8ce2554414d4cf6df3cf7777ec213bb",
@@ -116,14 +132,14 @@
       "size": 22477
     },
     "native/assets/Support.qml": {
-      "sha256": "2ede06d6dbe661249b709fd5338c21e89dc536a7febaaaf567f5de0aa2808fa5",
-      "size": 7816
+      "sha256": "5ef56b6c2127eb5711cb267b29b3f831bb9140256eb3a0e9e3f9b49d67d38498",
+      "size": 7840
     },
     "native/bb10recorder": {
-      "sha256": "fdc4f5a05bcc72af7e1e9bcd10cec6743aebc80f7995a8f53c42f0e579bc9daf",
-      "size": 311688
+      "sha256": "f92465bf712ec76eb9d1e889047f85af114d3ae5587197302a368d64824fef26",
+      "size": 430412
     }
   },
-  "helper_sha256": "d24aafb4d91617238b3e4c9d9fdcc12d75406adac1fab4553801308e84bddce1",
+  "helper_sha256": "379693920057573e0b40d98652549f9a1202e137f66773dbcef042ef83598f35",
   "installer_sha256": "b5b98e0ad73c944810bd4d9135386f9d83b01a630fcbd077d9c2a2de9b65e740"
 }

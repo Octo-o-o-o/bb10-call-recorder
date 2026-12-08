@@ -31,7 +31,7 @@ DEFAULT_CONFIG = {
     'storage_location': 'internal',  # 'internal' | 'sdcard'
     'include_number': False,
     'consent_acknowledged': False,
-    'language': 'zh',
+    'language': 'auto',
 }
 
 
@@ -63,8 +63,11 @@ def load_config(base=BASE):
             cfg['include_number'] = raw['include_number']
         if raw.get('consent_acknowledged') in (True, False):
             cfg['consent_acknowledged'] = raw['consent_acknowledged']
-        if raw.get('language') in ('zh', 'en'):
-            cfg['language'] = raw['language']
+        raw_lang = raw.get('language')
+        if isinstance(raw_lang, str):
+            clean = raw_lang.strip()
+            if clean == 'auto' or (clean and len(clean) <= 16 and all(ch.isalnum() or ch in '-_' for ch in clean)):
+                cfg['language'] = clean
     return cfg
 
 
@@ -177,7 +180,7 @@ def set_volte_tap(enabled, volte_base=VOLTE_BASE):
         nio.save_json(flag_path, {
             'schema': 1,
             'enabled': True,
-            'owner': 'com.octolab.bb10recorder',
+            'owner': 'com.octoooo.bb10recorder',
             'updated_at': int(time.time()),
         }, mode=0o600)
     else:

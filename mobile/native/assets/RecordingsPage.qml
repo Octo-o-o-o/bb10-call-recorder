@@ -4,7 +4,7 @@ import bb.multimedia 1.4
 Page {
     id: recPage
     property string activePlayId: ""
-    function t(key) { var l = recorderController.language; return recorderController.label(key); }
+    function t(key) { var l = recorderController.language; var _r = i18n.revision; return recorderController.label(key); }
     function syncList() {
         listModel.clear();
         listModel.append(recorderController.recordings);

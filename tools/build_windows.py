@@ -63,6 +63,9 @@ def runtime_data_files():
             files.add(item.relative_to(ROOT).as_posix())
     for item in (ROOT / 'assets/support').glob('*.png'):
         files.add(item.relative_to(ROOT).as_posix())
+    if (ROOT / 'i18n/desktop').is_dir():
+        for item in (ROOT / 'i18n/desktop').glob('*.json'):
+            files.add(item.relative_to(ROOT).as_posix())
     return sorted(files)
 
 

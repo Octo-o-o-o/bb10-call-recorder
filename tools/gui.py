@@ -1,8 +1,11 @@
 """User-friendly bilingual Windows/Desktop helper for BB10 Call Recorder."""
 import argparse
 import json
+import locale
+import os
 from pathlib import Path
 import queue
+import re
 import threading
 import time
 import tkinter as tk
@@ -21,101 +24,88 @@ PRIMARY_ACTIVE = '#843D24'
 TEXT = '#1C201D'
 MUTED = '#555B55'
 WARN = '#B76546'
+_PH_RE = re.compile(r'\{(\d+)\}')
 
-STRINGS = {
-    'zh': {
-        'window_title': 'BB10 通话录音 · 桌面安装助手',
-        'subtitle': '纯本地离线通话录音 · 零联网权限 · 原生 BB10 播放',
-        'octolab_btn': 'OctoLab · 支持与打赏',
-        'lang_btn': 'English',
-        'conn_card': '手机连接与当前状态',
-        'check_btn': '检测手机状态',
-        'choose_ssh_btn': '选择 SSH 配置…',
-        'not_checked': '尚未检测手机。若本机已使用过 BB10 VoLTE 配对手机，可直接点击「检测手机状态」或「一键安装」。',
-        'checking': '正在通过 USB-SSH 检测手机状态…',
-        'installing_all': '正在向手机安装「BB10 通话录音」桌面图标并启用自动录音后台（约需 15–30 秒）…',
-        'installing_svc': '正在更新手机端后台录音服务…',
-        'toggling_tap': '正在切换 VoLTE 纯数字双向缓冲配置…',
-        'action_card': '一键安装与管理',
-        'install_all_btn': '一键安装手机 App 与开启自动录音（推荐）',
-        'install_svc_btn': '仅安装 / 更新后台录音服务',
-        'toggle_tap_on': '开启 VoLTE 纯数字双向内录协同',
-        'toggle_tap_off': '关闭 VoLTE 纯数字双向内录协同',
-        'where_btn': '如何查看与导出录音文件？',
-        'tip_sachesi': '提示：您也可以无需配对 SSH，直接用 Sachesi / Darcy BBTools 安装发布包中的 .bar 文件，再在手机上打开「BB10 通话录音」点一次激活。',
-        'where_title': '录音文件保存位置',
-        'where_body': (
-            '所有通话录音均保存为 BB10 原生可直接播放的 16 kHz WAV 文件：\n\n'
-            '• 手机文件管理器路径：\n'
-            '  设备（Device）/ voice / bb10-call-recorder/\n'
-            '  （完整系统路径：/accounts/1000/shared/voice/bb10-call-recorder）\n\n'
-            '• 在手机上：可直接打开「BB10 通话录音」App 点击播放，或在系统自带「文件管理器 -> 语音」中点击播放。\n'
-            '• 导出到电脑：开启黑莓「设置 -> 存储和访问 -> USB 访问 / Wi-Fi 共享」后，打开 voice/bb10-call-recorder 文件夹即可直接复制。'
-        ),
-        'ok_installed_all': '安装完成！「BB10 通话录音」图标已添加到黑莓桌面，自动通话录音后台已就绪。',
-        'ok_installed_svc': '后台录音服务已更新并启动。',
-        'err_prefix': '操作未完成：',
-        'err_no_ssh': '未找到已配对的 BB10 Root SSH 配置。请先用 BB10 VoLTE 完成手机连接配对，或直接用 Sachesi 安装 .bar 文件后在手机端激活。',
-        'support_title': 'OctoLab · 独立制作与支持',
-        'support_heading': '让老黑莓，再多用一阵。',
-        'support_story': '为仍然喜欢实体键盘的你，做一点纯粹、克制的小工具。\n由 OctoLab 制作，源码公开，100% 离线运行，无任何联网权限。',
-        'support_star': 'GitHub · 点亮 Star',
-        'support_studio': 'OctoLab 官网',
-        'support_volte': '姊妹项目 · BB10 VoLTE',
-        'support_coffee': '请作者喝杯咖啡（自愿打赏）',
-        'support_alipay': '支付宝 Alipay',
-        'support_wechat': '微信支付 WeChat',
-        'support_custom': '自选金额',
-        'support_note': '个人非商业使用永久免费；商业用途须联系 octoooo@octoooo.com 获取付费授权（打赏不构成商业授权）。',
-        'close': '关闭',
-    },
-    'en': {
-        'window_title': 'BB10 Call Recorder · Desktop Helper',
-        'subtitle': '100% Offline Local Call Recording · Zero Network Permissions · Native Playback',
-        'octolab_btn': 'OctoLab · Support & Coffee',
-        'lang_btn': '中文',
-        'conn_card': 'Phone Connection & Live Status',
-        'check_btn': 'Check Phone',
-        'choose_ssh_btn': 'Select SSH Config…',
-        'not_checked': 'Phone not checked yet. If this PC is already paired via BB10 VoLTE, click "Check Phone" or "One-Click Install".',
-        'checking': 'Checking rooted BB10 phone over USB-SSH…',
-        'installing_all': 'Installing "BB10 Call Recorder" home-screen app and enabling auto-recording (15–30s)…',
-        'installing_svc': 'Updating background recording daemon on phone…',
-        'toggling_tap': 'Updating VoLTE digital dual-channel buffer setting…',
-        'action_card': 'One-Click Setup & Controls',
-        'install_all_btn': 'One-Click Install Phone App & Enable Auto-Record (Recommended)',
-        'install_svc_btn': 'Install / Update Background Service Only',
-        'toggle_tap_on': 'Enable VoLTE Digital Dual-Channel Buffer',
-        'toggle_tap_off': 'Disable VoLTE Digital Dual-Channel Buffer',
-        'where_btn': 'Where Are My Recordings Saved?',
-        'tip_sachesi': 'Tip: You can also sideload the .bar file directly with Sachesi / Darcy BBTools without SSH, then tap Activate inside the phone app.',
-        'where_title': 'Recording Storage & Export',
-        'where_body': (
-            'All call recordings are saved as standard 16 kHz WAV files playable natively on BB10:\n\n'
-            '• On-phone File Manager path:\n'
-            '  Device / voice / bb10-call-recorder/\n'
-            '  (Full path: /accounts/1000/shared/voice/bb10-call-recorder)\n\n'
-            '• On your phone: Play directly inside the "BB10 Call Recorder" app or via BB10 File Manager.\n'
-            '• Copy to PC: Enable USB Mass Storage / Wi-Fi File Sharing in BB10 Settings -> Storage and Access, then open voice/bb10-call-recorder.'
-        ),
-        'ok_installed_all': 'Installed! "BB10 Call Recorder" is now on your BB10 home screen and auto-recording is active.',
-        'ok_installed_svc': 'Background recording service updated and running.',
-        'err_prefix': 'Action incomplete: ',
-        'err_no_ssh': 'No paired BB10 Root SSH config found on this PC. Pair once via BB10 VoLTE, select an ssh_config file, or sideload the .bar with Sachesi.',
-        'support_title': 'OctoLab · Story & Coffee Tip',
-        'support_heading': 'Keep your BlackBerry going a little longer.',
-        'support_story': 'A small, focused offline utility for people who still love physical keyboards.\nMade by OctoLab · Source available · Zero internet permissions.',
-        'support_star': 'GitHub · Star Repo',
-        'support_studio': 'OctoLab Studio',
-        'support_volte': 'Sister Project · BB10 VoLTE',
-        'support_coffee': 'Buy the maker a coffee (Optional)',
-        'support_alipay': 'Alipay',
-        'support_wechat': 'WeChat Pay',
-        'support_custom': 'Custom',
-        'support_note': 'Free for personal noncommercial use. Commercial use requires a paid license via octoooo@octoooo.com.',
-        'close': 'Close',
-    },
-}
+
+def normalize_lang(tag):
+    text = (tag or '').strip()
+    if not text:
+        return ''
+    for sep in ('.', '@'):
+        if sep in text:
+            text = text.split(sep, 1)[0]
+    return text.replace('_', '-').lower().strip('-')
+
+
+def load_desktop_packs(i18n_dir=None):
+    target = Path(i18n_dir) if i18n_dir else (resource_root() / 'i18n/desktop')
+    packs = {}
+    if not target.is_dir():
+        return packs
+    for path in sorted(target.glob('*.json')):
+        try:
+            data = json.loads(path.read_text(encoding='utf-8'))
+        except Exception:
+            continue
+        if not isinstance(data, dict) or not isinstance(data.get('strings'), dict):
+            continue
+        meta = data.get('_meta') if isinstance(data.get('_meta'), dict) else {}
+        code = normalize_lang(str(meta.get('code') or path.stem))
+        if code:
+            packs[code] = {'_meta': meta, 'strings': data['strings']}
+    return packs
+
+
+def resolve_lang_tag(tag, packs):
+    norm = normalize_lang(tag)
+    if not norm or norm in ('c', 'posix', 'auto', 'system'):
+        return 'en' if 'en' in packs else (next(iter(packs)) if packs else 'en')
+    if norm in packs:
+        return norm
+    if norm in ('zh-hant', 'zh-tw', 'zh-hk', 'zh-mo'):
+        if 'zh-hant' in packs:
+            return 'zh-hant'
+        if 'zh' in packs:
+            return 'zh'
+    primary = norm.split('-', 1)[0]
+    if primary in ('zh', 'zho', 'chi', 'cmn', 'yue') and 'zh' in packs:
+        return 'zh'
+    if primary in packs:
+        return primary
+    return 'en' if 'en' in packs else (next(iter(packs)) if packs else 'en')
+
+
+def detect_default_lang(packs):
+    for env_key in ('BB10_RECORDER_LANG', 'LC_ALL', 'LC_MESSAGES', 'LANG'):
+        val = os.environ.get(env_key, '').strip()
+        if val:
+            return resolve_lang_tag(val, packs)
+    try:
+        loc, _ = locale.getlocale()
+    except Exception:
+        loc = None
+    if loc:
+        return resolve_lang_tag(loc, packs)
+    return 'en' if 'en' in packs else (next(iter(packs)) if packs else 'en')
+
+
+def sorted_pack_codes(packs):
+    head = [c for c in ('en', 'zh') if c in packs]
+    return head + sorted(c for c in packs if c not in head)
+
+
+def format_str(packs, lang, key, *params):
+    text = (packs.get(lang) or {}).get('strings', {}).get(key)
+    if not text:
+        text = (packs.get('en') or {}).get('strings', {}).get(key)
+    if not text:
+        text = key
+    if params:
+        def _sub(match):
+            idx = int(match.group(1))
+            return str(params[idx]) if 0 <= idx < len(params) else match.group(0)
+        text = _PH_RE.sub(_sub, text)
+    return text
 
 
 class RecorderDesktopApp:
@@ -124,7 +114,9 @@ class RecorderDesktopApp:
         self.res_root = resource_root()
         self.project = json.loads((self.res_root / 'project.json').read_text(encoding='utf-8'))
         self.release_ver = desktop_release_version(self.project)
-        self.lang = 'zh'
+        self.packs = load_desktop_packs(self.res_root / 'i18n/desktop')
+        self.lang_codes = sorted_pack_codes(self.packs) or ['en']
+        self.lang = detect_default_lang(self.packs)
         self.busy = False
         self.custom_ssh = ''
         self.last_status = None
@@ -145,8 +137,8 @@ class RecorderDesktopApp:
         self._apply_lang()
         self.root.after(50, self._poll_queue)
 
-    def t(self, key):
-        return STRINGS[self.lang][key]
+    def t(self, key, *params):
+        return format_str(self.packs, self.lang, key, *params)
 
     def _load_image(self, rel_path):
         if rel_path not in self._images:
@@ -252,7 +244,9 @@ class RecorderDesktopApp:
         self.lbl_title.configure(text=self.t('window_title'))
         self.lbl_sub.configure(text=self.t('subtitle') + '  ·  v' + self.release_ver + ' / BAR ' + self.project['mobile_version'])
         self.btn_octo.configure(text=self.t('octolab_btn'))
-        self.btn_lang.configure(text=self.t('lang_btn'))
+        meta = (self.packs.get(self.lang) or {}).get('_meta') or {}
+        lang_disp = meta.get('native_name') or meta.get('name') or self.lang
+        self.btn_lang.configure(text=self.t('lang_btn', lang_disp))
         self.lbl_conn_hdr.configure(text=self.t('conn_card'))
         self.btn_check.configure(text=self.t('check_btn'))
         self.btn_ssh.configure(text=self.t('choose_ssh_btn'))
@@ -280,28 +274,21 @@ class RecorderDesktopApp:
         auto_on = bool(cfg.get('enabled', True) and cfg.get('trigger_mode', 'auto') == 'auto')
         led_on = bool(cfg.get('led_indicator', False))
         engine = 'VoLTE Digital + QSA' if st.get('volte_tap_configured') else 'QSA 16kHz (+18 dB)'
-        if self.lang == 'zh':
-            svc_txt = ('运行中 (PID ' + str(st.get('daemon_pid')) + ')') if svc_alive else ('已安装但未运行' if st.get('installed') else '未安装')
-            app_txt = ('已安装 v' + str(app.get('version', ''))) if app_state == 'installed' else ('未安装' if app_state == 'absent' else app_state)
-            auto_txt = '开（通话自动录）' if auto_on else '关（双击静音键开关录音）'
-            led_txt = '开（柔青色）' if led_on else '关'
-            lines = [
-                '已连接设备：' + str(variant) + '（OS ' + str(os_ver) + '）  ·  剩余空间：' + str(st.get('free_mb', '?')) + ' MB',
-                '桌面图标 App：' + app_txt + '  ·  后台自动录音服务：' + svc_txt,
-                '默认自动录音：' + auto_txt + '  ·  录音呼吸灯：' + led_txt,
-                '音频引擎：' + engine + '  ·  本机已有录音：' + str(rec_count) + ' 条（' + str(st.get('output_folder', '')) + '）',
-            ]
+        if svc_alive:
+            svc_txt = self.t('status_svc_running', st.get('daemon_pid'))
         else:
-            svc_txt = ('Running (PID ' + str(st.get('daemon_pid')) + ')') if svc_alive else ('Stopped' if st.get('installed') else 'Not installed')
-            app_txt = ('Installed v' + str(app.get('version', ''))) if app_state == 'installed' else app_state
-            auto_txt = 'ON' if auto_on else 'OFF (Double-press Mute key)'
-            led_txt = 'ON (Soft Cyan)' if led_on else 'OFF'
-            lines = [
-                'Connected Phone: ' + str(variant) + ' (OS ' + str(os_ver) + ')  ·  Free Space: ' + str(st.get('free_mb', '?')) + ' MB',
-                'Home-Screen App: ' + app_txt + '  ·  Background Daemon: ' + svc_txt,
-                'Auto-Record: ' + auto_txt + '  ·  Breathing LED: ' + led_txt,
-                'Audio Source: ' + engine + '  ·  Saved Recordings: ' + str(rec_count) + ' (' + str(st.get('output_folder', '')) + ')',
-            ]
+            svc_txt = self.t('status_svc_stopped' if st.get('installed') else 'status_svc_uninstalled')
+        app_txt = self.t('status_app_installed', app.get('version', '')) if app_state == 'installed' else (
+            self.t('status_svc_uninstalled') if app_state == 'absent' else app_state
+        )
+        auto_txt = self.t('status_auto_on' if auto_on else 'status_auto_off')
+        led_txt = self.t('status_led_on' if led_on else 'status_led_off')
+        lines = [
+            self.t('status_line_1', variant, os_ver, st.get('free_mb', '?')),
+            self.t('status_line_2', app_txt, svc_txt),
+            self.t('status_line_3', auto_txt, led_txt),
+            self.t('status_line_4', engine, rec_count, st.get('output_folder', '')),
+        ]
         self.lbl_status.configure(text='\n'.join(lines), fg=TEXT)
 
     def _set_busy(self, flag, msg=''):
@@ -317,11 +304,13 @@ class RecorderDesktopApp:
             self.lbl_status.configure(text=msg, fg=PRIMARY)
 
     def toggle_language(self):
-        self.lang = 'en' if self.lang == 'zh' else 'zh'
+        if len(self.lang_codes) > 1:
+            idx = self.lang_codes.index(self.lang) if self.lang in self.lang_codes else 0
+            self.lang = self.lang_codes[(idx + 1) % len(self.lang_codes)]
         self._apply_lang()
 
     def choose_ssh_config(self):
-        chosen = filedialog.askopenfilename(title='Select paired BB10 ssh_config')
+        chosen = filedialog.askopenfilename(title=self.t('ssh_dialog_title'))
         if chosen:
             self.custom_ssh = chosen
             self.check_phone()

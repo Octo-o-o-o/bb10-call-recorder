@@ -6,7 +6,7 @@ Page {
     property bool coffeeExpanded: false
     property string provider: "alipay"
     property string amount: "custom"
-    function t(key) { var language = recorderController.language; return recorderController.label(key); }
+    function t(key) { var language = recorderController.language; var _r = i18n.revision; return recorderController.label(key); }
     onCreationCompleted: supportController.reset()
     titleBar: TitleBar {
         title: "OctoLab"

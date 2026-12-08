@@ -1,12 +1,12 @@
 #include "recordercontroller.h"
-#include "ui_strings.h"
+#include "i18n.h"
 #include <bb/data/JsonDataAccess>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 
-RecorderController::RecorderController(QObject *parent)
-    : QObject(parent), m_language("zh"), m_busy(false) {
+RecorderController::RecorderController(I18n *i18n, QObject *parent)
+    : QObject(parent), m_i18n(i18n), m_busy(false) {
     m_timer.setSingleShot(true);
     connect(&m_process, SIGNAL(started()), this, SLOT(onProcessStarted()));
     connect(&m_process, SIGNAL(readyReadStandardOutput()), this, SLOT(onProcessOutput()));
@@ -15,21 +15,36 @@ RecorderController::RecorderController(QObject *parent)
     connect(&m_process, SIGNAL(error(QProcess::ProcessError)),
             this, SLOT(onProcessError(QProcess::ProcessError)));
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(onTimeout()));
+    if (m_i18n) {
+        connect(m_i18n, SIGNAL(languageChanged()), this, SIGNAL(languageChanged()));
+        connect(m_i18n, SIGNAL(languageChanged()), this, SIGNAL(stateChanged()));
+    }
+}
+
+QString RecorderController::language() const {
+    return m_i18n ? m_i18n->language() : QString("auto");
 }
 
 QString RecorderController::label(const QString &key) const {
-    return recorderLabel(m_language, key);
+    return m_i18n ? m_i18n->tr(key) : key;
+}
+
+QString RecorderController::notice() const {
+    if (!m_noticeKey.isEmpty()) {
+        return label(m_noticeKey);
+    }
+    return m_notice;
 }
 
 void RecorderController::setLanguage(const QString &lang) {
-    if (lang != "zh" && lang != "en") return;
-    if (m_language == lang) return;
-    m_language = lang;
-    emit languageChanged();
-    emit stateChanged();
-    if (installed() && !m_busy) {
+    const QString prev = language();
+    if (m_i18n) {
+        m_i18n->setLanguage(lang);
+    }
+    const QString next = language();
+    if (next != prev && installed() && !m_busy) {
         QVariantMap payload;
-        payload.insert("language", lang);
+        payload.insert("language", next);
         runRootAction("set-config", payload);
     }
 }
@@ -66,10 +81,10 @@ QString RecorderController::statusTitle() const {
 QString RecorderController::statusDetail() const {
     const int freeMb = m_state.value("free_mb").toInt();
     const QString callState = m_state.value("call_state", "idle").toString();
-    if (m_language == "en") {
-        return QString("Call state: %1  ·  Free space: %2 MB").arg(callState).arg(freeMb);
+    if (m_i18n) {
+        return m_i18n->tr2("status_detail", callState, QString::number(freeMb));
     }
-    return QString::fromUtf8("当前状态：%1  ·  可用空间：%2 MB").arg(callState).arg(freeMb);
+    return QString("Call state: %1  ·  Free space: %2 MB").arg(callState).arg(freeMb);
 }
 
 QString RecorderController::engineText() const {
@@ -137,7 +152,8 @@ void RecorderController::uninstallService() {
 void RecorderController::runRootAction(const QString &action, const QVariantMap &payload) {
     if (m_busy) return;
     if (!QFileInfo("/bin/__root").isExecutable()) {
-        m_notice = (m_language == "en") ? "Root helper /bin/__root not found." : QString::fromUtf8("未检测到 Root 权限入口 /bin/__root。");
+        m_noticeKey = "err_no_root";
+        m_notice.clear();
         emit stateChanged();
         return;
     }
@@ -146,7 +162,8 @@ void RecorderController::runRootAction(const QString &action, const QVariantMap 
         runtimeRoot = QDir::cleanPath(QCoreApplication::applicationDirPath() + "/assets/runtime");
     }
     if (!QFileInfo(runtimeRoot + "/runtime/entry.py").isFile()) {
-        m_notice = (m_language == "en") ? "Bundled runtime scripts missing." : QString::fromUtf8("未找到内置后台运行脚本。");
+        m_noticeKey = "err_missing_runtime";
+        m_notice.clear();
         emit stateChanged();
         return;
     }
@@ -185,6 +202,7 @@ void RecorderController::runRootAction(const QString &action, const QVariantMap 
 
     m_pendingInput = cmd.toUtf8();
     m_output.clear();
+    m_noticeKey.clear();
     m_notice.clear();
     m_busy = true;
     m_process.setProcessChannelMode(QProcess::MergedChannels);
@@ -221,16 +239,16 @@ void RecorderController::onProcessFinished(int exitCode, QProcess::ExitStatus ex
                 m_state = parsed.value("data").toMap();
                 m_recordings = m_state.value("recordings").toList();
                 const QString savedLang = m_state.value("config").toMap().value("language").toString();
-                if ((savedLang == "zh" || savedLang == "en") && savedLang != m_language) {
-                    m_language = savedLang;
-                    emit languageChanged();
+                if (m_i18n && !savedLang.isEmpty() && savedLang != "auto" && savedLang != m_i18n->language()) {
+                    m_i18n->setLanguage(savedLang);
                 }
                 break;
             } else if (!jda.hasError() && !parsed.value("error").toString().isEmpty()) {
+                m_noticeKey.clear();
                 m_notice = parsed.value("error").toString();
             }
         }
-    } else if (m_notice.isEmpty()) {
+    } else if (m_notice.isEmpty() && m_noticeKey.isEmpty()) {
         m_notice = QString::fromUtf8(m_output.trimmed().left(200));
     }
     m_output.clear();
@@ -242,11 +260,13 @@ void RecorderController::onProcessError(QProcess::ProcessError error) {
     m_timer.stop();
     m_busy = false;
     m_pendingInput.clear();
-    m_notice = (m_language == "en") ? "Failed to start /bin/__root." : QString::fromUtf8("无法启动 Root 管理桥接。");
+    m_noticeKey = "err_start_root";
+    m_notice.clear();
     emit stateChanged();
 }
 
 void RecorderController::onTimeout() {
-    m_notice = (m_language == "en") ? "Operation timed out." : QString::fromUtf8("后台响应超时。");
+    m_noticeKey = "err_timeout";
+    m_notice.clear();
     m_process.kill();
 }
